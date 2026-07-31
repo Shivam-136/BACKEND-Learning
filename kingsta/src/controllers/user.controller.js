@@ -70,9 +70,51 @@ export const searctUser = async (req, res) => {
             message: "user not found",
         })
 
-        return res.status(200).json({
-            success:true,
-            message:"user fatched successfully",
-            user
-        })
+    return res.status(200).json({
+        success: true,
+        message: "user fatched successfully",
+        user
+    })
 }
+export const followUser = async (req, res) => {
+    const targetUserId = req.params.id;
+
+    if (targetUserId === req.user.id) {
+        return res.status(400).json({
+            success: false,
+            message: "You cannot follow yourself",
+        });
+    }
+
+    const loggedInUser = await UserModel.findById(req.user.id);
+    const targetUser = await UserModel.findById(targetUserId);
+
+    if (!targetUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found",
+        });
+    }
+
+    const alreadyExist = loggedInUser.followings.includes(targetUserId);
+
+    if (alreadyExist) {
+        return res.status(400).json({
+            success: false,
+            message: "You already follow this user",
+        });
+    }
+
+    loggedInUser.followings.push(targetUserId);
+    targetUser.followers.push(req.user.id);
+
+    await loggedInUser.save();
+    await targetUser.save();
+
+    return res.status(200).json({
+        success: true,
+        message: "User followed successfully",
+        targetUser,
+        loggedInUser,
+    });
+};
