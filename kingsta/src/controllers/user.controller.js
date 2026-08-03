@@ -76,6 +76,7 @@ export const searctUser = async (req, res) => {
         user
     })
 }
+
 export const followUser = async (req, res) => {
     const targetUserId = req.params.id;
 
@@ -118,6 +119,46 @@ export const followUser = async (req, res) => {
         loggedInUser,
     });
 };
+
+export const unfollowUser = async (req,res)=>{
+
+  const targetUserId = req.params.id
+
+  if(req.user.id === targetUserId) return res.status(400).json({
+    success:false,
+    message:"you cannot unfollow youself"
+  })
+
+  const loggedInUser = await UserModel.findById(req.user.id)
+  const targetUser = await UserModel.findById(targetUserId)
+
+  if(!targetUser) return res.status(404).json({
+    success:false,
+    message:"user not found"
+  })
+
+  const alreadyExist = loggedInUser.followings.includes(targetUserId)
+
+  if(!alreadyExist) return res.status(400).json({
+    success:false,
+    message:"you did not follow this user"
+  })
+
+  loggedInUser.followings.pull(targetUserId)
+  targetUser.followers.pull(req.user.id)
+
+  loggedInUser.save()
+  targetUser.save()
+
+  return res.status(200).json({
+    success:true,
+    message:"user unfollowed successfully",
+    loggedInUser,
+    targetUser
+  })
+
+};
+
 export const getFollowers = async (req, res) => {
     try {
         const targetUserId = req.params.id;
