@@ -118,3 +118,40 @@ export const followUser = async (req, res) => {
         loggedInUser,
     });
 };
+export const getFollowers = async (req, res) => {
+    try {
+        const targetUserId = req.params.id;
+
+        if (!targetUserId) {
+            return res.status(400).json({
+                success: false,
+                message: "Id is required"
+            });
+        }
+
+        const user = await UserModel.findById(targetUserId).populate(
+            "followers",
+            "username fullName profile_pic"
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Followers fetched successfully",
+            followers: user.followers,
+            count: user.followers.length
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
