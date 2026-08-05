@@ -1,4 +1,5 @@
 import PostModel from "../models/post.model.js"
+import UserModel from "../models/post.model.js"
 import { sendFiles } from "../services/storage.service.js"
 
 export const createPostController = async (req, res) => {
@@ -56,7 +57,7 @@ export const getAllPostController = async (req, res) => {
     }
 }
 
-export const UpdatePostController = async (req, res) => {
+export const updatePostController = async (req, res) => {
     try {
         let post_id = req.perams.id
 
