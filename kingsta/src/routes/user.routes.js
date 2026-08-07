@@ -9,6 +9,6 @@ router.patch("/update-profile",authMiddleware,updateProfile)
 router.get("searct",authMiddleware,searctUser)
 router.patch('/follow/:id',authMiddleware,followUser)
 router.patch('/unfollow/:id',authMiddleware,unfollowUser)
-router.patch('/getfollowers/:id',authMiddleware,getFollowers)
+router.get('/:id/followers',authMiddleware,getFollowers)
 
 export default router

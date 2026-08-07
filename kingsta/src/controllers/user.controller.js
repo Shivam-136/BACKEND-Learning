@@ -1,4 +1,6 @@
+import { response } from "express";
 import UserModel from "../models/user.model.js"
+import { sendFiles } from "../services/storage.service.js";
 
 export const getMe = async (req, res) => {
     try {
@@ -46,6 +48,30 @@ export const updateProfile = async (req, res) => {
         message: "user profile update successfully",
         updatedUser
     })
+}
+
+ export const getUserProfile = async (req,res) =>{
+    try {
+        const {username} = req.params
+
+    const user = await UserModel.findOne({username}).select("-password")
+    if(!user) return res.status(400).json({
+        success:false,
+        message:"user not found"
+    })
+
+    return res.status(200).json({
+        success:true,
+        message:"user found successfully",
+        user
+    })
+    } catch (error) {
+         return res.status(500).json({
+            success:false,
+            message:"internal server error",
+            error:error.message
+         })
+    }
 }
 
 export const searctUser = async (req, res) => {
