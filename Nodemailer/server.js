@@ -21,7 +21,7 @@ app.post("/send" ,async(req,res)=>{
             from: process.env.EMAIL_USER,
             to,
             subject,
-            html: `<p> ${message}</p>`
+            html: `<h1>${message}</h1>`
         })
         res.json({
            success:true, 
